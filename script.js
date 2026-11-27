@@ -13,6 +13,16 @@ function perfisSalvos() {
   catch { return []; }
 }
 
+/* Perfis do usuário primeiro. Use em listas/cards de perfis.
+   Ex.: ordenarPerfisUsuarioPrimeiro(DADOS.perfis) */
+function ordenarPerfisUsuarioPrimeiro(lista) {
+  const meus = perfisSalvos();
+  return [...lista].sort(
+    (a, b) => meus.includes(b.id) - meus.includes(a.id)
+  );
+}
+window.ordenarPerfisUsuarioPrimeiro = ordenarPerfisUsuarioPrimeiro;
+
 function renderPerfis() {
   const salvos = perfisSalvos();
   const jaEscolheu = localStorage.getItem(CHAVE) !== null;
@@ -23,34 +33,38 @@ function renderPerfis() {
 
   DADOS.perfis.forEach(p => {
     const label = document.createElement("label");
-    label.className = "card";
+    label.className = "chip";
     label.innerHTML = `
-      <input type="checkbox" name="perfil" value="${p.id}" ${salvos.includes(p.id) ? "checked" : ""}>
-      <strong>${p.nome}</strong>
-      <span>${p.descricao}</span>
-      <span class="marca">✔ Selecionado</span>
+      <input type="checkbox" name="perfil" value="${p.id}"
+             aria-describedby="desc-${p.id}"
+             ${salvos.includes(p.id) ? "checked" : ""}>
+      <span class="chip__rotulo">${p.nome}</span>
+      <small id="desc-${p.id}" class="chip__desc">${p.descricao}</small>
     `;
     alvo.appendChild(label);
   });
 
   const nenhum = document.createElement("label");
-  nenhum.className = "card";
+  nenhum.className = "chip";
   nenhum.innerHTML = `
-    <input type="checkbox" id="perfil-nenhum" name="perfil-nenhum" ${nenhumMarcado ? "checked" : ""}>
-    <strong>Nenhuma dessas</strong>
-    <span>Vou contribuir como visitante, sem representar uma dessas necessidades.</span>
-    <span class="marca">✔ Selecionado</span>
+    <input type="checkbox" id="perfil-nenhum" name="perfil-nenhum"
+           aria-describedby="desc-nenhum" ${nenhumMarcado ? "checked" : ""}>
+    <span class="chip__rotulo">Nenhuma dessas</span>
+    <small id="desc-nenhum" class="chip__desc">
+      Vou contribuir como visitante, sem representar uma dessas necessidades.
+    </small>
   `;
   alvo.appendChild(nenhum);
 
-  // Seção "Outros" (ainda em desenvolvimento): não é selecionável.
+  // "Outros" (em desenvolvimento): não é selecionável.
   const outros = document.createElement("div");
-  outros.className = "card card-em-breve";
+  outros.className = "chip chip--desabilitado";
   outros.setAttribute("aria-disabled", "true");
   outros.innerHTML = `
-    <strong>Outros</strong>
-    <span>Outras necessidades de acessibilidade, como idosos, gestantes e deficiência intelectual.</span>
-    <span class="selo-em-breve">Em desenvolvimento</span>
+    <span class="chip__rotulo">Outros <em>(em desenvolvimento)</em></span>
+    <small class="chip__desc">
+      Idosos, gestantes, deficiência intelectual e outras necessidades.
+    </small>
   `;
   alvo.appendChild(outros);
 
@@ -81,20 +95,27 @@ function renderResumo() {
   const texto = document.getElementById("texto-resumo");
 
   if (nomes.length > 0) {
-    texto.textContent =
-      "Seus perfis: " + nomes.join(", ") + ".";
+    texto.textContent = "Seus perfis: " + nomes.join(", ") + ".";
   } else {
     texto.textContent =
-      "Você pode avaliar os locais mesmo sem selecionar um perfil.";
+      "Você pode consultar e avaliar locais mesmo sem selecionar um perfil.";
   }
 }
 
 function mostrar(tela) {
-  document.getElementById("tela-perfil").hidden =
-    tela !== "perfil";
+  document.getElementById("tela-perfil").hidden = tela !== "perfil";
+  document.getElementById("tela-resumo").hidden = tela !== "resumo";
 
-  document.getElementById("tela-resumo").hidden =
-    tela !== "resumo";
+  const btnTopo = document.getElementById("btn-perfil-topo");
+  if (btnTopo) btnTopo.hidden = tela !== "resumo";
+
+  const titulo = document.getElementById(
+    tela === "perfil" ? "titulo-perfil" : "titulo-resumo"
+  );
+  if (titulo) {
+    titulo.setAttribute("tabindex", "-1");
+    titulo.focus();
+  }
 
   if (tela === "resumo") {
     requestAnimationFrame(() => {
@@ -104,17 +125,30 @@ function mostrar(tela) {
         status.textContent =
           "O arquivo maps.js não foi carregado corretamente. " +
           "Confira o nome do arquivo e as tags de script.";
-
-        console.error(
-          "A função iniciarMapaAcessa não está disponível."
-        );
-
+        console.error("A função iniciarMapaAcessa não está disponível.");
         return;
       }
 
       window.iniciarMapaAcessa();
     });
   }
+}
+
+/* A avaliação é sempre anônima. Mantemos a chave de usuário para não
+   quebrar o avaliacao.js, mas sem coletar nome nem idade. */
+function salvarEContinuar(perfisEscolhidos) {
+  localStorage.setItem(CHAVE, JSON.stringify(perfisEscolhidos));
+  localStorage.setItem(
+    CHAVE_USUARIO,
+    JSON.stringify({ nome: "", idade: "", anonimo: true })
+  );
+  renderResumo();
+  mostrar("resumo");
+}
+
+function editarPerfis() {
+  renderPerfis();
+  mostrar("perfil");
 }
 
 /* Cálculo (será usado na Etapa 4)
@@ -151,39 +185,19 @@ async function iniciar() {
       '<p class="erro">Erro ao carregar as perguntas. Abra o site com a extensão Live Server do VS Code.</p>';
     return;
   }
+
   renderPerfis();
-  document.getElementById("btn-sem-perfil").addEventListener(
-  "click",
-  () => {
-    // Desmarca qualquer perfil escolhido anteriormente.
-    document.querySelectorAll(
-      '#lista-perfis input[type="checkbox"]'
-    ).forEach(campo => {
-      campo.checked = false;
-    });
 
-    // Guarda uma lista vazia: nenhum perfil definido.
-    localStorage.setItem(CHAVE, JSON.stringify([]));
+  document.getElementById("btn-sem-perfil").addEventListener("click", () => {
+    salvarEContinuar([]);
+  });
 
-    const usuario = {
-      nome: document.getElementById("campo-nome").value.trim(),
-      idade: document.getElementById("campo-idade").value,
-      anonimo: document.getElementById("campo-anonimo").checked
-    };
-
-    localStorage.setItem(
-      CHAVE_USUARIO,
-      JSON.stringify(usuario)
-    );
-
-    renderResumo();
-    mostrar("resumo");
-  }
-);
   document.getElementById("form-perfil").addEventListener("submit", e => {
     e.preventDefault();
 
-    const marcados = [...document.querySelectorAll('input[name="perfil"]:checked')].map(i => i.value);
+    const marcados = [
+      ...document.querySelectorAll('input[name="perfil"]:checked')
+    ].map(i => i.value);
     const nenhum = document.getElementById("perfil-nenhum").checked;
 
     if (marcados.length === 0 && !nenhum) {
@@ -192,27 +206,16 @@ async function iniciar() {
       return;
     }
 
-    localStorage.setItem(CHAVE, JSON.stringify(marcados));
-
-    const usuario = {
-      nome: document.getElementById("campo-nome").value.trim(),
-      idade: document.getElementById("campo-idade").value,
-      anonimo: document.getElementById("campo-anonimo").checked
-    };
-    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
-
-    renderResumo(); mostrar("resumo");
+    salvarEContinuar(marcados);
   });
-  document.getElementById("btn-editar").addEventListener("click", () => {
-    renderPerfis(); mostrar("perfil");
-  });
-  const usuarioSalvo = localStorage.getItem(CHAVE_USUARIO);
-  if (usuarioSalvo) {
-    const u = JSON.parse(usuarioSalvo);
-    document.getElementById("campo-nome").value = u.nome || "";
-    document.getElementById("campo-idade").value = u.idade || "";
-    document.getElementById("campo-anonimo").checked = !!u.anonimo;
+
+  document.getElementById("btn-editar")?.addEventListener("click", editarPerfis);
+  document.getElementById("btn-perfil-topo")?.addEventListener("click", editarPerfis);
+
+  // Retorno direto: quem já escolheu perfil vai direto para o mapa.
+  if (localStorage.getItem(CHAVE) !== null) {
+    renderResumo();
+    mostrar("resumo");
   }
-  if (localStorage.getItem(CHAVE) !== null) { renderResumo(); mostrar("resumo"); }
 }
 iniciar();
