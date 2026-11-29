@@ -38,6 +38,11 @@
       "id": "visual",
       "nome": "Baixa visão e cegueira",
       "descricao": "Contraste, iluminação, sinalização, piso tátil, informação em formato acessível e apoio da equipe."
+    },
+    {
+      "id": "idoso",
+      "nome": "Idoso",
+      "descricao": "Pessoas idosas, com necessidades relacionadas a mobilidade, orientação, comunicação e conforto."
     }
   ],
   "tiposResposta": {
@@ -426,6 +431,66 @@
       "perfil": "visual",
       "texto": "O pagamento e o atendimento digital são acessíveis (maquininha com teclas em relevo ou voz, site/app compatível com leitor de tela)?",
       "tipo": "sim_parcial_nao_na"
+    },
+    {
+      "id": "I1",
+      "perfil": "idoso",
+      "texto": "A entrada do local é fácil de encontrar e acessar?",
+      "tipo": "sim_parcial_nao"
+    },
+    {
+      "id": "I2",
+      "perfil": "idoso",
+      "texto": "Há assentos para descanso dentro do local?",
+      "tipo": "sim_parcial_nao"
+    },
+    {
+      "id": "I3",
+      "perfil": "idoso",
+      "texto": "As distâncias a percorrer são curtas ou há lugares para sentar no caminho?",
+      "tipo": "sim_parcial_nao"
+    },
+    {
+      "id": "I4",
+      "perfil": "idoso",
+      "texto": "A sinalização é clara e fácil de entender?",
+      "tipo": "sim_parcial_nao"
+    },
+    {
+      "id": "I5",
+      "perfil": "idoso",
+      "texto": "Há corrimãos ou apoio em escadas e rampas?",
+      "tipo": "sim_parcial_nao_na"
+    },
+    {
+      "id": "I6",
+      "perfil": "idoso",
+      "texto": "O piso é regular e sem obstáculos que possam causar tropeços?",
+      "tipo": "sim_parcial_nao"
+    },
+    {
+      "id": "I7",
+      "perfil": "idoso",
+      "texto": "A iluminação é suficiente para enxergar bem?",
+      "tipo": "sim_parcial_nao"
+    },
+    {
+      "id": "I8",
+      "perfil": "idoso",
+      "texto": "Há banheiro acessível para pessoas com mobilidade reduzida?",
+      "tipo": "sim_parcial_nao"
+    },
+    {
+      "id": "I9",
+      "perfil": "idoso",
+      "texto": "O atendimento é paciente e respeitoso com pessoas idosas?",
+      "tipo": "sim_parcial_nao"
+    },
+    {
+      "id": "I10",
+      "perfil": "idoso",
+      "texto": "Há alternativa de comunicação para quem tem dificuldade de audição ou fala?",
+      "tipo": "sim_parcial_nao"
     }
   ],
   "perguntaFinal": {
