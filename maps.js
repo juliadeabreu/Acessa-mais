@@ -1,43 +1,52 @@
-const CHAVE_DEMO_GOOGLE = "AIzaSyCp5x6dWsYoZp8JlCWk2bo5fzbuSf0b6Hs";
-
 let promessaCarregamentoGoogle = null;
 let promessaInicializacaoMapa = null;
 
 let mapaAcessa = null;
 let marcadorAcessa = null;
+let marcadoresResultados = [];
 
 let ClassePlace = null;
+let ClasseSugestao = null;
+let ClasseToken = null;
+let ClasseMarcador = null;
+
+let tokenSessao = null;
+let temporizadorSugestoes = null;
 
 window.localSelecionadoAcessa = null;
 
-// Carrega a biblioteca do Google uma única vez.
-function carregarGoogleMaps() {
-  if (window.google?.maps?.importLibrary) {
-    return Promise.resolve();
-  }
+const idAc = (id) => document.getElementById(id);
 
-  if (promessaCarregamentoGoogle) {
-    return promessaCarregamentoGoogle;
+function definirStatus(texto, erro = false) {
+  const status = idAc("status-mapa");
+  status.textContent = texto;
+  status.classList.toggle("status-erro", erro);
+}
+
+async function obterChaveGoogle() {
+  const resp = await fetch("/api/maps-key");
+  if (!resp.ok) {
+    throw new Error("Não foi possível obter a chave do Google Maps.");
   }
+  const dados = await resp.json();
+  if (!dados.key) {
+    throw new Error("Chave do Google Maps não configurada no backend.");
+  }
+  return dados.key;
+}
+
+function carregarGoogleMaps(chave) {
+  if (window.google?.maps?.importLibrary) return Promise.resolve();
+  if (promessaCarregamentoGoogle) return promessaCarregamentoGoogle;
 
   promessaCarregamentoGoogle = new Promise((resolve, reject) => {
-    if (
-      !CHAVE_DEMO_GOOGLE ||
-      CHAVE_DEMO_GOOGLE === "COLE_SUA_CHAVE_DEMO_AQUI"
-    ) {
-      reject(
-        new Error("Insira sua chave de demonstração no arquivo maps.js.")
-      );
-      return;
-    }
-
     window.googleMapsDemoPronto = () => {
       resolve();
       delete window.googleMapsDemoPronto;
     };
 
     const parametros = new URLSearchParams({
-      key: CHAVE_DEMO_GOOGLE,
+      key: chave,
       loading: "async",
       callback: "googleMapsDemoPronto",
       v: "weekly",
@@ -46,36 +55,51 @@ function carregarGoogleMaps() {
     });
 
     const script = document.createElement("script");
-
-    script.src =
-      "https://maps.googleapis.com/maps/api/js?" + parametros;
-
+    script.src = "https://maps.googleapis.com/maps/api/js?" + parametros;
     script.async = true;
-
-    script.onerror = () => {
-      reject(
-        new Error("Não foi possível carregar a biblioteca do Google Maps.")
-      );
-    };
-
+    script.onerror = () =>
+      reject(new Error("Não foi possível carregar a biblioteca do Google Maps."));
     document.head.appendChild(script);
   });
 
   return promessaCarregamentoGoogle;
 }
 
-// Limpa a seleção quando uma nova busca começa.
-function limparSelecaoLocal() {
-  window.localSelecionadoAcessa = null;
-
-  document.getElementById("local-selecionado").hidden = true;
-
-  if (marcadorAcessa) {
-    marcadorAcessa.map = null;
-  }
+function criarPin(rotulo, ativo) {
+  const pin = document.createElement("div");
+  pin.className = "pin-acessa" + (ativo ? " pin-acessa--ativo" : "");
+  pin.textContent = rotulo;
+  return pin;
 }
 
-// Atualiza o mapa e o cartão com o local escolhido.
+function limparMarcadoresResultados() {
+  marcadoresResultados.forEach((m) => { m.map = null; });
+  marcadoresResultados = [];
+}
+
+function desenharMarcadoresResultados(locais) {
+  limparMarcadoresResultados();
+
+  locais.forEach((local) => {
+    const marcador = new ClasseMarcador({
+      map: mapaAcessa,
+      position: local.location,
+      title: (local.displayName || "Local") + ". Toque para abrir.",
+      content: criarPin("A+", false),
+      gmpClickable: true
+    });
+    marcador.addEventListener("gmp-click", () => selecionarLocal(local));
+    marcadoresResultados.push(marcador);
+  });
+}
+
+function limparSelecaoLocal() {
+  window.localSelecionadoAcessa = null;
+  idAc("local-selecionado").hidden = true;
+  if (marcadorAcessa) marcadorAcessa.map = null;
+  limparMarcadoresResultados();
+}
+
 function selecionarLocal(local) {
   if (!local.location) return;
 
@@ -94,36 +118,23 @@ function selecionarLocal(local) {
     longitude: local.location.lng()
   };
 
-  document.getElementById("nome-local").textContent =
-    window.localSelecionadoAcessa.nome;
+  idAc("nome-local").textContent = window.localSelecionadoAcessa.nome;
+  idAc("endereco-local").textContent = window.localSelecionadoAcessa.endereco;
+  idAc("local-selecionado").hidden = false;
+  idAc("secao-resultados").hidden = true;
 
-  document.getElementById("endereco-local").textContent =
-    window.localSelecionadoAcessa.endereco;
+  if (typeof window.prepararFormularioAvaliacao === "function") {
+    window.prepararFormularioAvaliacao();
+  }
+  if (typeof window.carregarAvaliacoesLocal === "function") {
+    window.carregarAvaliacoesLocal();
+  }
 
-  document.getElementById("local-selecionado").hidden = false;
-
-  // Esconde a lista de resultados após escolher um local.
-  document.getElementById("secao-resultados").hidden = true;
-  
-  if (
-  typeof window.prepararFormularioAvaliacao === "function"
-) {
-  window.prepararFormularioAvaliacao();
-}
-if (
-  typeof window.carregarAvaliacoesLocal === "function"
-) {
-  window.carregarAvaliacoesLocal();
+  definirStatus("Local selecionado: " + window.localSelecionadoAcessa.nome);
 }
 
-  document.getElementById("status-mapa").textContent =
-    "Local selecionado: " + window.localSelecionadoAcessa.nome;
-}
-
-// Monta a lista de resultados sem inserir dados externos como HTML.
 function mostrarResultados(locais) {
-  const lista = document.getElementById("lista-resultados");
-
+  const lista = idAc("lista-resultados");
   lista.replaceChildren();
 
   locais.forEach((local) => {
@@ -134,45 +145,173 @@ function mostrarResultados(locais) {
     nome.textContent = local.displayName || "Local sem nome";
 
     const endereco = document.createElement("p");
-    endereco.textContent =
-      local.formattedAddress || "Endereço não informado";
+    endereco.textContent = local.formattedAddress || "Endereço não informado";
 
     const botao = document.createElement("button");
     botao.type = "button";
     botao.className = "botao";
     botao.textContent = "Selecionar este local";
-
     botao.setAttribute(
       "aria-label",
-      "Selecionar " +
-        (local.displayName || "este local") +
-        ", " +
+      "Selecionar " + (local.displayName || "este local") + ", " +
         (local.formattedAddress || "endereço não informado")
     );
-
-    botao.addEventListener("click", () => {
-      selecionarLocal(local);
-    });
+    botao.addEventListener("click", () => selecionarLocal(local));
 
     item.append(nome, endereco, botao);
     lista.appendChild(item);
   });
 
-  document.getElementById("secao-resultados").hidden = false;
+  idAc("secao-resultados").hidden = false;
+
+  if (window.PainelAcessa) {
+    window.PainelAcessa.registrar(
+      "resultados",
+      () => { idAc("secao-resultados").hidden = true; },
+      () => !idAc("secao-resultados").hidden
+    );
+  }
 }
 
-// Executa a busca somente quando a pessoa envia o formulário.
+function fecharSugestoes() {
+  const lista = idAc("lista-sugestoes");
+  lista.hidden = true;
+  lista.replaceChildren();
+}
+
+async function buscarSugestoes(texto) {
+  try {
+    tokenSessao = tokenSessao || new ClasseToken();
+
+    const { suggestions } = await ClasseSugestao.fetchAutocompleteSuggestions({
+      input: texto,
+      sessionToken: tokenSessao,
+      includedRegionCodes: ["br"],
+      language: "pt-BR",
+      locationBias: mapaAcessa.getCenter()
+    });
+
+    if (texto !== idAc("campo-busca-local").value.trim()) return;
+
+    const itens = suggestions.filter((s) => s.placePrediction).slice(0, 6);
+    const lista = idAc("lista-sugestoes");
+    lista.replaceChildren();
+
+    if (itens.length === 0) {
+      lista.hidden = true;
+      return;
+    }
+
+    itens.forEach((s) => {
+      const previsao = s.placePrediction;
+      const li = document.createElement("li");
+      const botao = document.createElement("button");
+      botao.type = "button";
+
+      const nome = document.createElement("strong");
+      nome.textContent = previsao.mainText?.toString() || previsao.text.toString();
+
+      const detalhe = document.createElement("small");
+      detalhe.textContent = previsao.secondaryText?.toString() || "";
+
+      botao.append(nome, detalhe);
+      botao.addEventListener("click", () => escolherSugestao(previsao));
+      li.appendChild(botao);
+      lista.appendChild(li);
+    });
+
+    lista.hidden = false;
+    definirStatus(itens.length + " sugestão(ões) disponível(is).");
+  } catch (erro) {
+    console.error("Erro no autocomplete:", erro);
+    fecharSugestoes();
+  }
+}
+
+async function escolherSugestao(previsao) {
+  fecharSugestoes();
+  try {
+    const local = previsao.toPlace();
+    await local.fetchFields({
+      fields: ["id", "displayName", "formattedAddress", "location"]
+    });
+    tokenSessao = null;
+
+    limparMarcadoresResultados();
+    idAc("secao-resultados").hidden = true;
+    idAc("campo-busca-local").value = local.displayName || "";
+    idAc("btn-limpar-busca").hidden = false;
+
+    selecionarLocal(local);
+  } catch (erro) {
+    console.error("Erro ao abrir sugestão:", erro);
+    definirStatus("Não foi possível abrir esse local. Tente buscar pelo nome.", true);
+  }
+}
+
+function configurarAutocomplete() {
+  const campo = idAc("campo-busca-local");
+  const limpar = idAc("btn-limpar-busca");
+  const lista = idAc("lista-sugestoes");
+
+  campo.addEventListener("input", () => {
+    limpar.hidden = !campo.value;
+    clearTimeout(temporizadorSugestoes);
+
+    const texto = campo.value.trim();
+    if (texto.length < 3) {
+      fecharSugestoes();
+      return;
+    }
+    temporizadorSugestoes = setTimeout(() => buscarSugestoes(texto), 250);
+  });
+
+  campo.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      const primeiro = lista.querySelector("button");
+      if (primeiro) {
+        e.preventDefault();
+        primeiro.focus();
+      }
+    }
+  });
+
+  lista.addEventListener("keydown", (e) => {
+    const botoes = [...lista.querySelectorAll("button")];
+    const i = botoes.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" && i < botoes.length - 1) {
+      e.preventDefault();
+      botoes[i + 1].focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      (i > 0 ? botoes[i - 1] : campo).focus();
+    }
+  });
+
+  limpar.addEventListener("click", () => {
+    campo.value = "";
+    limpar.hidden = true;
+    fecharSugestoes();
+    campo.focus();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#form-busca-local")) fecharSugestoes();
+  });
+}
+
 async function buscarLocais(evento) {
   evento.preventDefault();
 
-  const campo = document.getElementById("campo-busca-local");
-  const botao = document.getElementById("btn-buscar-local");
-  const status = document.getElementById("status-mapa");
-
+  const campo = idAc("campo-busca-local");
+  const botao = idAc("btn-buscar-local");
   const texto = campo.value.trim();
 
+  clearTimeout(temporizadorSugestoes);
+  fecharSugestoes();
+
   if (!texto) {
-    status.textContent = "Digite o nome de um local e a cidade.";
+    definirStatus("Digite o nome de um local e a cidade.", true);
     campo.focus();
     return;
   }
@@ -181,22 +320,14 @@ async function buscarLocais(evento) {
   botao.textContent = "Buscando...";
 
   limparSelecaoLocal();
-
-  document.getElementById("secao-resultados").hidden = true;
-  document.getElementById("lista-resultados").replaceChildren();
-
-  status.textContent = "Buscando estabelecimentos...";
+  idAc("secao-resultados").hidden = true;
+  idAc("lista-resultados").replaceChildren();
+  definirStatus("Buscando estabelecimentos...");
 
   try {
     const resposta = await ClassePlace.searchByText({
       textQuery: texto,
-
-      fields: [
-        "id",
-        "displayName",
-        "formattedAddress",
-        "location"
-      ]
+      fields: ["id", "displayName", "formattedAddress", "location"]
     });
 
     const locais = (resposta.places || [])
@@ -204,94 +335,87 @@ async function buscarLocais(evento) {
       .slice(0, 5);
 
     if (locais.length === 0) {
-      status.textContent =
-        "Nenhum local encontrado. Tente informar também a cidade.";
+      definirStatus("Nenhum local encontrado. Tente informar também a cidade.", true);
       return;
     }
 
     mostrarResultados(locais);
+    desenharMarcadoresResultados(locais);
 
     const limites = new google.maps.LatLngBounds();
-
-    locais.forEach((local) => {
-      limites.extend(local.location);
-    });
+    locais.forEach((local) => limites.extend(local.location));
 
     if (locais.length === 1) {
       mapaAcessa.setCenter(locais[0].location);
       mapaAcessa.setZoom(16);
     } else {
-      mapaAcessa.fitBounds(limites);
+      mapaAcessa.fitBounds(limites, { top: 90, bottom: 280, left: 40, right: 40 });
     }
 
-    status.textContent =
-      locais.length +
-      " resultado(s) exibido(s). Confira os endereços e selecione um local.";
+    definirStatus(
+      locais.length + " resultado(s) exibido(s). Confira os endereços e selecione um local."
+    );
   } catch (erro) {
     console.error("Erro na busca de locais:", erro);
-
-    status.textContent =
-      "Não foi possível realizar a busca. " +
-      "Confira o Console do navegador para identificar o erro.";
+    definirStatus(
+      "Não foi possível realizar a busca. Confira sua conexão e tente de novo.",
+      true
+    );
   } finally {
     botao.disabled = false;
     botao.textContent = "Buscar";
   }
 }
 
-// Inicializa o mapa quando a tela fica visível.
 async function montarMapa() {
-  const status = document.getElementById("status-mapa");
+  definirStatus("Carregando o Google Maps...");
 
-  status.textContent = "Carregando o Google Maps...";
-
-  await carregarGoogleMaps();
+  const chave = await obterChaveGoogle();
+  await carregarGoogleMaps(chave);
 
   const { Map } = await google.maps.importLibrary("maps");
-
-  const { AdvancedMarkerElement } =
-    await google.maps.importLibrary("marker");
-
-  const { Place } = await google.maps.importLibrary("places");
+  const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
+  const { Place, AutocompleteSuggestion, AutocompleteSessionToken } =
+    await google.maps.importLibrary("places");
 
   ClassePlace = Place;
+  ClasseSugestao = AutocompleteSuggestion;
+  ClasseToken = AutocompleteSessionToken;
+  ClasseMarcador = AdvancedMarkerElement;
 
-  mapaAcessa = new Map(
-    document.getElementById("area-mapa"),
-    {
-      center: {
-        lat: -23.5505,
-        lng: -46.6333
-      },
-      zoom: 12,
-      mapId: "DEMO_MAP_ID",
-      streetViewControl: false,
-      mapTypeControl: false
-    }
-  );
+  mapaAcessa = new Map(idAc("area-mapa"), {
+    center: { lat: -23.5505, lng: -46.6333 },
+    zoom: 12,
+    mapId: "DEMO_MAP_ID",
+    streetViewControl: false,
+    mapTypeControl: false,
+    fullscreenControl: false,
+    clickableIcons: false,
+    gestureHandling: "greedy",
+    zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_CENTER }
+  });
 
-  marcadorAcessa = new AdvancedMarkerElement();
+  marcadorAcessa = new AdvancedMarkerElement({
+    content: criarPin("A+", true),
+    zIndex: 10
+  });
 
-  document
-    .getElementById("form-busca-local")
-    .addEventListener("submit", buscarLocais);
+  idAc("form-busca-local").addEventListener("submit", buscarLocais);
+  configurarAutocomplete();
 
-  document.getElementById("btn-buscar-local").disabled = false;
-
-  status.textContent =
-    "Mapa carregado. Digite um estabelecimento e clique em Buscar.";
+  idAc("btn-buscar-local").disabled = false;
+  definirStatus("Mapa carregado. Digite um estabelecimento ou escolha uma sugestão.");
 }
 
 window.iniciarMapaAcessa = function () {
   if (!promessaInicializacaoMapa) {
     promessaInicializacaoMapa = montarMapa().catch((erro) => {
       console.error("Erro ao iniciar o mapa:", erro);
-
-      document.getElementById("status-mapa").textContent =
-        "Não foi possível iniciar o mapa. " +
-        "Confira a chave de demonstração, sua conexão e o Console do navegador.";
+      definirStatus(
+        "Não foi possível iniciar o mapa. Confira a chave, sua conexão e o Console do navegador.",
+        true
+      );
     });
   }
-
   return promessaInicializacaoMapa;
 };

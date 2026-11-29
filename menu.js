@@ -31,6 +31,7 @@
   botao.className = "btn-menu";
   botao.id = "btn-menu";
   botao.textContent = "☰ Menu";
+  botao.setAttribute("aria-label", "Abrir menu");
   botao.setAttribute("aria-expanded", "false");
   botao.setAttribute("aria-controls", "menu-lateral");
 
@@ -87,6 +88,24 @@
   painel.append(topo, lista, blocoPerfis, rodape);
   document.body.append(botao, fundo, painel);
 
+  // Item 18: no modo mapa, o botão fica dentro da barra de busca
+  function posicionarBotao() {
+    const linha = document.querySelector("#form-busca-local .linha-busca");
+    const noMapa = document.body.classList.contains("modo-mapa") && linha;
+
+    if (noMapa) {
+      if (botao.parentElement !== linha) linha.prepend(botao);
+    } else if (botao.parentElement !== document.body) {
+      document.body.insertBefore(botao, fundo);
+    }
+  }
+
+  new MutationObserver(posicionarBotao).observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+  posicionarBotao();
+
   // Monta o bloco "Meus perfis" a cada abertura
   function montarBlocoPerfis() {
     blocoPerfis.replaceChildren();
@@ -124,11 +143,19 @@
     blocoPerfis.appendChild(editar);
   }
 
+  function acharBotaoEditar() {
+    return (
+      document.getElementById("btn-editar") ||
+      document.getElementById("btn-perfil-topo") ||
+      document.getElementById("btn-perfil-mapa")
+    );
+  }
+
   function editarPerfis() {
     fecharMenu(false);
     if (ESTA_NA_HOME) {
-      const btnEditar = document.getElementById("btn-editar");
-      if (btnEditar) btnEditar.click();
+      const alvo = acharBotaoEditar();
+      if (alvo) alvo.click();
     } else {
       location.href = "index.html#editar-perfil";
     }
@@ -167,11 +194,11 @@
     let tentativas = 0;
     const espera = setInterval(() => {
       tentativas++;
-      const pronto = document.querySelector("#lista-perfis .card");
-      const btnEditar = document.getElementById("btn-editar");
-      if (pronto && btnEditar) {
+      const pronto = document.querySelector("#lista-perfis .chip");
+      const alvo = acharBotaoEditar();
+      if (pronto && alvo) {
         clearInterval(espera);
-        btnEditar.click();
+        alvo.click();
         history.replaceState(null, "", "index.html");
       } else if (tentativas > 30) {
         clearInterval(espera);

@@ -704,3 +704,95 @@ li small { color: #555; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+/* ===== UX2: mapa em tela cheia, busca, gaveta, fluxo ===== */
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.pular:focus { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+
+.icone-btn { flex-shrink: 0; min-width: 44px; min-height: 44px; font-size: 1.2rem; color: #1b4f72; background: #fff; border: 2px solid #1b4f72; border-radius: 10px; cursor: pointer; }
+.icone-btn:focus-visible { outline: 4px solid #f5a623; outline-offset: 2px; }
+
+/* Item 11 e 5: mapa ocupa a tela toda */
+body.modo-mapa { overflow: hidden; background: #e8eef3; }
+body.modo-mapa .cabecalho { display: none; }
+body.modo-mapa main { max-width: none; margin: 0; padding: 0; }
+body.modo-mapa #tela-resumo { position: fixed; inset: 0; height: 100dvh; }
+body.modo-mapa #area-mapa { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; }
+
+/* Item 12: busca fixa no topo */
+body.modo-mapa .busca-local { position: absolute; z-index: 30; top: calc(8px + env(safe-area-inset-top)); left: 8px; right: 8px; margin: 0; }
+body.modo-mapa .linha-busca { flex-direction: row; align-items: center; gap: 6px; padding: 6px; background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+body.modo-mapa #campo-busca-local { min-height: 44px; padding: .5rem; border: 0; border-radius: 8px; }
+body.modo-mapa #btn-buscar-local { width: auto; min-height: 44px; margin: 0; padding: .5rem .9rem; }
+
+/* Status fica só para leitor de tela, exceto em erro */
+body.modo-mapa #status-mapa { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); }
+body.modo-mapa #status-mapa.status-erro { z-index: 25; top: calc(76px + env(safe-area-inset-top)); left: 8px; right: 8px; width: auto; height: auto; padding: .6rem .8rem; overflow: visible; clip: auto; background: #fff; border-left: 4px solid #a61b1b; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+
+/* Item 6: sugestões do autocomplete */
+.lista-sugestoes { margin: 6px 0 0; padding: 4px; max-height: calc(100dvh - 90px); overflow: auto; list-style: none; background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+.lista-sugestoes button { display: block; width: 100%; min-height: 48px; padding: .5rem .75rem; font: inherit; font-size: 16px; text-align: left; background: none; border: 0; border-bottom: 1px solid #e1e8ed; cursor: pointer; }
+.lista-sugestoes button:focus-visible, .lista-sugestoes button:hover { background: #eef3f7; outline: 3px solid #f5a623; outline-offset: -3px; }
+.lista-sugestoes small { display: block; color: #444; }
+
+/* Itens 13 e 14: gaveta (celular) */
+.painel-local, .gaveta-resultados { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; margin: 0; padding: 0; background: #fff; border: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -3px 12px rgba(0, 0, 0, .3); transition: height .25s; }
+.painel-local:focus { outline: none; }
+.painel-local { --h: 190px; height: calc(var(--h) + env(safe-area-inset-bottom)); }
+.painel-local[data-nivel="meio"] { --h: 55dvh; }
+.painel-local[data-nivel="cheio"] { --h: 92dvh; }
+.painel-local[data-nivel="recolhido"] .painel-corpo { display: none; }
+.gaveta-resultados { height: 50dvh; }
+
+.painel-topo { flex: none; padding: 0 16px 8px; }
+.painel-topo h3 { margin: 0 0 .25rem; }
+.painel-topo p { margin: 0; }
+.alca { width: 44px; height: 5px; margin: 8px auto; background: #9fb0bd; border-radius: 3px; }
+.painel-controles { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 4px; }
+.painel-corpo { flex: 1; padding: 0 16px 16px; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* Item 16: ações na zona do polegar */
+.painel-acoes { flex: none; display: flex; gap: 8px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #dce4e8; }
+.painel-acoes .botao { flex: 1; width: auto; min-height: 48px; margin: 0; padding: .5rem; }
+
+/* Item 7: painel direito e busca à esquerda (desktop) */
+@media (min-width: 900px) {
+  body.modo-mapa .busca-local { top: 16px; left: 16px; right: auto; width: 380px; }
+  body.modo-mapa .lista-sugestoes { position: absolute; left: 0; right: 0; }
+  .painel-local { top: 0; left: auto; right: 0; bottom: 0; width: 400px; height: auto !important; border-radius: 0; box-shadow: -2px 0 10px rgba(0, 0, 0, .25); transition: none; }
+  .painel-local[data-nivel="recolhido"] .painel-corpo { display: block; }
+  #btn-expandir, #btn-recolher, .alca { display: none; }
+  .gaveta-resultados { top: 88px; left: 16px; right: auto; bottom: 16px; width: 380px; height: auto; border-radius: 14px; }
+}
+@media (max-width: 899px) {
+  body.modo-mapa .lista-sugestoes { position: fixed; z-index: 35; top: calc(68px + env(safe-area-inset-top)); left: 0; right: 0; bottom: 0; max-height: none; margin: 0; border-radius: 0; }
+}
+
+/* Itens 10 e 15: avaliação passo a passo em tela cheia */
+.fluxo { position: fixed; z-index: 60; left: 0; right: 0; top: var(--vv-top, 0px); height: var(--vv-h, 100dvh); display: flex; flex-direction: column; background: #f5f8fa; }
+.fluxo-topo { display: flex; align-items: center; gap: 8px; padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top)); color: #fff; background: #1b4f72; }
+.fluxo-topo h3 { flex: 1; margin: 0; font-size: 1.1rem; }
+.fluxo-progresso { width: 100%; max-width: 640px; margin: 0 auto; padding: 8px 16px 0; }
+.fluxo-progresso progress { width: 100%; height: 12px; }
+.fluxo-progresso p { margin: .25rem 0 0; font-size: .95rem; }
+.fluxo-corpo { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 16px; overflow: auto; }
+.fluxo-corpo legend { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
+.fluxo-corpo legend:focus, #fluxo-h:focus { outline: none; }
+#fluxo-msg { min-height: 1.5rem; margin: 0; padding: 0 16px; font-weight: 700; color: #a61b1b; text-align: center; }
+.fluxo-rodape { display: flex; gap: 8px; width: 100%; max-width: 640px; margin: 0 auto; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: #f5f8fa; border-top: 1px solid #dce4e8; }
+.fluxo-rodape .botao { flex: 1; width: auto; min-height: 52px; margin: 0; }
+.fluxo-corpo .botao.secundario { width: 100%; margin-top: 1rem; }
+.fluxo .opcao-resposta input[type="checkbox"] { flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: #1b4f72; }
+.fluxo .opcao-resposta:has(input:checked) { color: #123b56; background: #e5f0f8; border-color: #1b4f72; }
+.fluxo .opcao-resposta:has(input:focus-visible) { outline: 4px solid #f5a623; outline-offset: 3px; }
+
+/* Item 5: marcador com a identidade do Acessa+ */
+.pin-acessa { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 6px; font-size: .85rem; font-weight: 700; color: #fff; background: #1b4f72; border: 3px solid #fff; border-radius: 18px 18px 18px 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
+.pin-acessa--ativo { background: #2e8b57; transform: scale(1.15); }
+
+/* Item 18: se o seu menu.css deixar o botão flutuante, ele sai do caminho no modo mapa.
+   Ajuste o seletor para o ID/classe real do botão no menu.css. */
+body.modo-mapa #btn-menu, body.modo-mapa .menu-flutuante { position: static !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .painel-local, .gaveta-resultados { transition: none; }
+}

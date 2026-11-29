@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: acessa-mais
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: GOOGLE_MAPS_KEY
+        sync: false
+      - key: ORIGENS_PERMITIDAS
+        value: https://acessa-mais.onrender.com

@@ -13,8 +13,7 @@ function perfisSalvos() {
   catch { return []; }
 }
 
-/* Perfis do usuário primeiro. Use em listas/cards de perfis.
-   Ex.: ordenarPerfisUsuarioPrimeiro(DADOS.perfis) */
+/* Perfis do usuário primeiro. */
 function ordenarPerfisUsuarioPrimeiro(lista) {
   const meus = perfisSalvos();
   return [...lista].sort(
@@ -103,6 +102,9 @@ function renderResumo() {
 }
 
 function mostrar(tela) {
+  // Mapa em tela cheia só na tela principal.
+  document.body.classList.toggle("modo-mapa", tela === "resumo");
+
   document.getElementById("tela-perfil").hidden = tela !== "perfil";
   document.getElementById("tela-resumo").hidden = tela !== "resumo";
 
@@ -114,7 +116,7 @@ function mostrar(tela) {
   );
   if (titulo) {
     titulo.setAttribute("tabindex", "-1");
-    titulo.focus();
+    titulo.focus({ preventScroll: true });
   }
 
   if (tela === "resumo") {
@@ -135,7 +137,7 @@ function mostrar(tela) {
 }
 
 /* A avaliação é sempre anônima. Mantemos a chave de usuário para não
-   quebrar o avaliacao.js, mas sem coletar nome nem idade. */
+   quebrar outros arquivos, mas sem coletar nome nem idade. */
 function salvarEContinuar(perfisEscolhidos) {
   localStorage.setItem(CHAVE, JSON.stringify(perfisEscolhidos));
   localStorage.setItem(
@@ -147,12 +149,19 @@ function salvarEContinuar(perfisEscolhidos) {
 }
 
 function editarPerfis() {
+  // Fecha painel e avaliação abertos antes de voltar aos perfis.
+  const painelLocal = document.getElementById("local-selecionado");
+  if (painelLocal) painelLocal.hidden = true;
+  const fluxo = document.getElementById("fluxo-avaliacao");
+  if (fluxo) fluxo.hidden = true;
+  const resultados = document.getElementById("secao-resultados");
+  if (resultados) resultados.hidden = true;
+
   renderPerfis();
   mostrar("perfil");
 }
 
-/* Cálculo (será usado na Etapa 4)
-   avaliacoes: [{ perfisAvaliador: ["tea"], respostas: { T1: "Baixo", ... } }] */
+/* Cálculo (será usado na Etapa 4) */
 function notaPergunta(pergunta, avaliacoes) {
   const opcoes = DADOS.tiposResposta[pergunta.tipo];
   let soma = 0, pesos = 0;
@@ -211,6 +220,7 @@ async function iniciar() {
 
   document.getElementById("btn-editar")?.addEventListener("click", editarPerfis);
   document.getElementById("btn-perfil-topo")?.addEventListener("click", editarPerfis);
+  document.getElementById("btn-perfil-mapa")?.addEventListener("click", editarPerfis);
 
   // Retorno direto: quem já escolheu perfil vai direto para o mapa.
   if (localStorage.getItem(CHAVE) !== null) {

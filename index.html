@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Acessa+: Verifique seu destino, compartilhe sua experiência</title>
-<link rel="stylesheet" href="style.css?v=ux1">
+<link rel="stylesheet" href="style.css?v=ux2">
 <link rel="stylesheet" href="menu.css">
 </head>
 <body>
@@ -49,248 +49,135 @@
   </section>
 
   <section id="tela-resumo" hidden aria-labelledby="titulo-resumo">
-    <h2 id="titulo-resumo">Para onde você vai?</h2>
+    <h2 id="titulo-resumo" class="sr-only">Para onde você vai?</h2>
+    <p class="sr-only">Busque um local para ver como ele é para o seu perfil.</p>
+    <p id="texto-resumo" class="resumo-perfis sr-only"></p>
 
-    <p>Busque um local para ver como ele é para o seu perfil.</p>
-
-    <p id="texto-resumo" class="resumo-perfis"></p>
-
-    <form id="form-busca-local" class="busca-local">
-      <label for="campo-busca-local">
-        Nome do estabelecimento e cidade
-      </label>
-
-      <p id="ajuda-busca">
-        Exemplo: Biblioteca Municipal de São Paulo.
-      </p>
-
+    <form id="form-busca-local" class="busca-local" role="search">
       <div class="linha-busca">
+        <button id="btn-perfil-mapa" type="button" class="icone-btn" aria-label="Meus perfis">👤</button>
+        <label for="campo-busca-local" class="sr-only">Nome do estabelecimento e cidade</label>
         <input
           id="campo-busca-local"
           name="busca"
           type="search"
           enterkeyhint="search"
-          placeholder="Digite um nome e a cidade"
+          placeholder="Para onde você vai?"
+          autocomplete="off"
           aria-describedby="ajuda-busca"
           required
         >
-
-        <button
-          id="btn-buscar-local"
-          type="submit"
-          class="botao"
-          disabled
-        >
-          Buscar
-        </button>
+        <button id="btn-limpar-busca" type="button" class="icone-btn" aria-label="Limpar busca" hidden>✕</button>
+        <button id="btn-buscar-local" type="submit" class="botao" disabled>Buscar</button>
       </div>
+      <p id="ajuda-busca" class="sr-only">
+        Digite o nome do local e a cidade. Sugestões aparecem enquanto você digita.
+      </p>
+      <ul id="lista-sugestoes" class="lista-sugestoes" aria-label="Sugestões de locais" hidden></ul>
     </form>
 
-    <p id="status-mapa" role="status" aria-live="polite">
-      Preparando o mapa...
-    </p>
+    <p id="status-mapa" role="status" aria-live="polite">Preparando o mapa...</p>
 
-    <div
-      id="area-mapa"
-      class="area-mapa"
-      aria-label="Mapa de estabelecimentos"
-    ></div>
+    <div id="area-mapa" class="area-mapa" aria-label="Mapa de estabelecimentos"></div>
 
-    <section
-      id="secao-resultados"
-      hidden
-      aria-labelledby="titulo-resultados"
-    >
-      <h3 id="titulo-resultados">Resultados da busca</h3>
-
-      <p>Confira o endereço antes de selecionar.</p>
-
-      <ul id="lista-resultados" class="lista-resultados"></ul>
+    <section id="secao-resultados" class="gaveta-resultados" hidden aria-labelledby="titulo-resultados">
+      <div class="painel-topo">
+        <div class="alca" aria-hidden="true"></div>
+        <h3 id="titulo-resultados">Resultados da busca</h3>
+        <p>Confira o endereço antes de selecionar.</p>
+      </div>
+      <div class="painel-corpo">
+        <ul id="lista-resultados" class="lista-resultados"></ul>
+      </div>
     </section>
 
-    <section
-      id="local-selecionado"
-      class="cartao-local"
-      hidden
-      aria-labelledby="nome-local"
-    >
-      <h3 id="nome-local"></h3>
-
-      <p id="endereco-local"></p>
-
-      <section aria-labelledby="titulo-resultados-local">
-        <h3 id="titulo-resultados-local">
-          Avaliações da comunidade
-        </h3>
-
-        <p class="aviso-prototipo">
-          Relatos de visitantes: não representam
-          certificação técnica de acessibilidade.
-        </p>
-
-        <div
-          id="resultados-comunidade"
-          aria-live="polite"
-        ></div>
-
-        <button
-          id="btn-atualizar-avaliacoes"
-          type="button"
-          class="botao secundario"
-        >
-          Atualizar avaliações
-        </button>
-      </section>
-
-      <!-- Assistente de inteligência artificial -->
-      <section id="assistente-acessa" aria-labelledby="titulo-assistente">
-        <h3 id="titulo-assistente">Pergunte ao assistente do Acessa+</h3>
-
-        <p>
-          Tire suas dúvidas sobre a acessibilidade deste local.
-          O assistente responde com base nas avaliações compartilhadas
-          no Acessa+, sem consultar avaliações do Google Maps.
-        </p>
-
-        <form id="form-assistente">
-          <label for="pergunta-assistente">
-            O que você gostaria de saber sobre este local?
-          </label>
-
-          <textarea
-            id="pergunta-assistente"
-            name="pergunta"
-            rows="3"
-            placeholder="Exemplo: o que as avaliações dizem sobre a entrada do local?"
-            aria-describedby="ajuda-assistente"
-            required
-          ></textarea>
-
-          <p id="ajuda-assistente">
-            Enter envia a pergunta. Shift + Enter cria uma nova linha.
-          </p>
-
-          <button
-            id="btn-assistente"
-            type="submit"
-            class="botao"
-          >
-            Perguntar ao assistente
-          </button>
-        </form>
-
-        <p
-          id="status-assistente"
-          role="status"
-          aria-live="polite"
-        ></p>
-
-        <div
-          id="resposta-assistente"
-          aria-live="polite"
-        ></div>
-
-        <details id="detalhes-fontes-assistente" hidden>
-          <summary>Avaliações usadas na resposta</summary>
-          <ul id="fontes-assistente"></ul>
-        </details>
-
-        <p class="aviso-prototipo">
-          A inteligência artificial pode cometer erros. Confira as referências.
-          A ausência de relatos sobre uma barreira não garante que ela não exista.
-        </p>
-      </section>
-
-      <div class="campo-avaliacao">
-        <label for="perfil-avaliacao">
-          Qual área você quer avaliar neste local?
-        </label>
-
-        <p id="ajuda-perfil-avaliacao">
-          Você pode avaliar qualquer área, mesmo que não tenha
-          selecionado esse perfil no cadastro.
-        </p>
-
-        <select
-          id="perfil-avaliacao"
-          aria-describedby="ajuda-perfil-avaliacao"
-        >
-          <option value="">Selecione uma área</option>
-          <option value="tea">TEA (Transtorno do Espectro Autista)</option>
-          <option value="surdez">Surdez</option>
-          <option value="mobilidade">Mobilidade Reduzida</option>
-        </select>
+    <section id="local-selecionado" class="painel-local" data-nivel="recolhido" hidden
+             role="dialog" aria-labelledby="nome-local" tabindex="-1">
+      <div class="painel-topo">
+        <div class="alca" aria-hidden="true"></div>
+        <div class="painel-controles">
+          <button id="btn-recolher" type="button" class="icone-btn" aria-label="Recolher painel">⌄</button>
+          <button id="btn-expandir" type="button" class="icone-btn" aria-label="Expandir painel">⌃</button>
+          <button id="btn-fechar-painel" type="button" class="icone-btn" aria-label="Fechar painel">✕</button>
+        </div>
+        <h3 id="nome-local"></h3>
+        <p id="endereco-local"></p>
       </div>
 
-      <form id="form-avaliacao" hidden>
-        <fieldset>
-          <legend id="titulo-perguntas-avaliacao">
-            Perguntas de avaliação
-          </legend>
-
-          <p>
-            Responda conforme sua experiência.
-            Se não souber, escolha “Não sei”.
+      <div class="painel-corpo">
+        <section aria-labelledby="titulo-resultados-local">
+          <h3 id="titulo-resultados-local">Avaliações da comunidade</h3>
+          <p class="aviso-prototipo">
+            Relatos de visitantes: não representam certificação técnica de acessibilidade.
           </p>
+          <div id="resultados-comunidade" aria-live="polite"></div>
+          <button id="btn-atualizar-avaliacoes" type="button" class="botao secundario">
+            Atualizar avaliações
+          </button>
+        </section>
 
-          <div id="perguntas-avaliacao"></div>
-        </fieldset>
+        <section id="assistente-acessa" aria-labelledby="titulo-assistente">
+          <h3 id="titulo-assistente">Pergunte ao assistente do Acessa+</h3>
+          <p>
+            Tire suas dúvidas sobre a acessibilidade deste local.
+            O assistente responde com base nas avaliações compartilhadas
+            no Acessa+, sem consultar avaliações do Google Maps.
+          </p>
+          <form id="form-assistente">
+            <label for="pergunta-assistente">O que você gostaria de saber sobre este local?</label>
+            <textarea id="pergunta-assistente" name="pergunta" rows="3"
+              placeholder="Exemplo: o que as avaliações dizem sobre a entrada do local?"
+              aria-describedby="ajuda-assistente" required></textarea>
+            <p id="ajuda-assistente">Enter envia a pergunta. Shift + Enter cria uma nova linha.</p>
+            <button id="btn-assistente" type="submit" class="botao">Perguntar ao assistente</button>
+          </form>
+          <p id="status-assistente" role="status" aria-live="polite"></p>
+          <div id="resposta-assistente" aria-live="polite"></div>
+          <details id="detalhes-fontes-assistente" hidden>
+            <summary>Avaliações usadas na resposta</summary>
+            <ul id="fontes-assistente"></ul>
+          </details>
+          <p class="aviso-prototipo">
+            A inteligência artificial pode cometer erros. Confira as referências.
+            A ausência de relatos sobre uma barreira não garante que ela não exista.
+          </p>
+        </section>
 
-        <fieldset class="pergunta-opcoes">
-          <legend>Você voltaria a esse local?</legend>
+        <p id="mensagem-avaliacao" role="status" aria-live="polite"></p>
+      </div>
 
-          <div class="linha-opcoes">
-            <label class="opcao-resposta">
-              <input type="radio" name="voltaria" value="Sim" required>
-              <span>Sim</span>
-            </label>
-
-            <label class="opcao-resposta">
-              <input type="radio" name="voltaria" value="Talvez" required>
-              <span>Talvez</span>
-            </label>
-
-            <label class="opcao-resposta">
-              <input type="radio" name="voltaria" value="Não" required>
-              <span>Não</span>
-            </label>
-          </div>
-        </fieldset>
-
-        <p id="info-autoria-avaliacao"></p>
-
-        <p class="aviso-prototipo">
-          Ao salvar, suas respostas serão compartilhadas no banco público do projeto. A avaliação é anônima: não enviamos nome nem idade.
-        </p>
-
-        <button type="submit" class="botao">
-          Salvar avaliação
-        </button>
-      </form>
-
-      <p
-        id="mensagem-avaliacao"
-        role="status"
-        aria-live="polite"
-      ></p>
+      <div class="painel-acoes">
+        <button id="btn-ver" type="button" class="botao">Ver avaliações</button>
+        <button id="btn-avaliar" type="button" class="botao secundario">Avaliar este local</button>
+      </div>
     </section>
 
-    <button
-      id="btn-editar"
-      class="botao secundario"
-      type="button"
-    >
-      Alterar meus perfis
-    </button>
+    <section id="fluxo-avaliacao" class="fluxo" hidden role="dialog" aria-labelledby="fluxo-titulo">
+      <div class="fluxo-topo">
+        <h3 id="fluxo-titulo">Avaliar este local</h3>
+        <button id="fluxo-fechar" type="button" class="icone-btn" aria-label="Fechar avaliação">✕</button>
+      </div>
+      <div class="fluxo-progresso">
+        <progress id="fluxo-barra" value="0" max="1" aria-label="Progresso da avaliação" hidden></progress>
+        <p id="fluxo-progresso-txt" aria-live="polite"></p>
+      </div>
+      <div id="fluxo-conteudo" class="fluxo-corpo"></div>
+      <p id="fluxo-msg" role="status" aria-live="polite"></p>
+      <div class="fluxo-rodape">
+        <button id="fluxo-voltar" type="button" class="botao secundario">Voltar</button>
+        <button id="fluxo-proxima" type="button" class="botao">Próxima</button>
+      </div>
+    </section>
   </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script src="banco.js?v=graficos2"></script>
-<script src="maps.js"></script>
+<script src="maps.js?v=ux2"></script>
 <script src="script.js"></script>
-<script src="avaliacao.js"></script>
+<script src="avaliacao.js?v=ux2"></script>
+<script src="painel.js?v=ux2"></script>
 <script src="ia.js"></script>
 <script src="menu.js" defer></script>
 </body>
