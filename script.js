@@ -228,4 +228,20 @@ async function iniciar() {
     mostrar("resumo");
   }
 }
+/* Letras maiores para Idoso e Baixa visão */
+function atualizarFonteMaior() {
+  const perfis = perfisSalvos();
+  const precisa = perfis.includes("idoso") || perfis.includes("visual");
+  document.documentElement.classList.toggle("fonte-maior", precisa);
+}
+
+// Chama sempre que os perfis mudam
+const originalSalvarEContinuar = salvarEContinuar;
+salvarEContinuar = function (perfisEscolhidos) {
+  originalSalvarEContinuar(perfisEscolhidos);
+  atualizarFonteMaior();
+};
+
+// Chama ao carregar a página (para quem já escolheu antes)
+atualizarFonteMaior();
 iniciar();

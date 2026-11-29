@@ -796,3 +796,37 @@ body.modo-mapa #btn-menu, body.modo-mapa .menu-flutuante { position: static !imp
 @media (prefers-reduced-motion: reduce) {
   .painel-local, .gaveta-resultados { transition: none; }
 }
+/* Letras maiores para Idoso e Baixa visão */
+html.fonte-maior {
+  font-size: 20px; /* padrão era 16px */
+}
+
+html.fonte-maior body {
+  font-size: 1.25rem;
+}
+
+html.fonte-maior .chip__rotulo,
+html.fonte-maior .opcao-resposta span,
+html.fonte-maior .botao,
+html.fonte-maior .botao-topo,
+html.fonte-maior .icone-btn {
+  font-size: 1.1rem;
+}
+
+html.fonte-maior .chip__desc,
+html.fonte-maior .legenda-mini,
+html.fonte-maior .aviso-cautela {
+  font-size: 1rem;
+}
+
+html.fonte-maior h1 { font-size: 2.4rem; }
+html.fonte-maior h2 { font-size: 1.8rem; }
+html.fonte-maior h3 { font-size: 1.5rem; }
+html.fonte-maior h4 { font-size: 1.3rem; }
+html.fonte-maior h5 { font-size: 1.15rem; }
+
+html.fonte-maior #campo-busca-local,
+html.fonte-maior #pergunta-assistente,
+html.fonte-maior .campo-avaliacao select {
+  font-size: 18px;
+}
