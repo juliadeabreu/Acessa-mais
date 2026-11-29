@@ -62,7 +62,7 @@ function renderPerfis() {
   outros.innerHTML = `
     <span class="chip__rotulo">Outros <em>(em desenvolvimento)</em></span>
     <small class="chip__desc">
-      Idosos, gestantes, deficiência intelectual e outras necessidades.
+      Gestantes, deficiência intelectual e outras necessidades.
     </small>
   `;
   alvo.appendChild(outros);
