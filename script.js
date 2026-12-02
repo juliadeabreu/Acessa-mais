@@ -22,6 +22,13 @@ function ordenarPerfisUsuarioPrimeiro(lista) {
 }
 window.ordenarPerfisUsuarioPrimeiro = ordenarPerfisUsuarioPrimeiro;
 
+/* Letras maiores para Idoso e Baixa visão e cegueira */
+function atualizarFonteMaior() {
+  const perfis = perfisSalvos();
+  const precisa = perfis.includes("idoso") || perfis.includes("visual");
+  document.documentElement.classList.toggle("fonte-maior", precisa);
+}
+
 function renderPerfis() {
   const salvos = perfisSalvos();
   const jaEscolheu = localStorage.getItem(CHAVE) !== null;
@@ -144,6 +151,7 @@ function salvarEContinuar(perfisEscolhidos) {
     CHAVE_USUARIO,
     JSON.stringify({ nome: "", idade: "", anonimo: true })
   );
+  atualizarFonteMaior();
   renderResumo();
   mostrar("resumo");
 }
@@ -188,6 +196,9 @@ function faixa(nota) {
 }
 
 async function iniciar() {
+  // Letras maiores já na abertura, se o perfil salvo pedir.
+  atualizarFonteMaior();
+
   try { await carregarDados(); }
   catch (e) {
     document.getElementById("conteudo").innerHTML =
@@ -222,26 +233,8 @@ async function iniciar() {
   document.getElementById("btn-perfil-topo")?.addEventListener("click", editarPerfis);
   document.getElementById("btn-perfil-mapa")?.addEventListener("click", editarPerfis);
 
-  // Retorno direto: quem já escolheu perfil vai direto para o mapa.
-  if (localStorage.getItem(CHAVE) !== null) {
-    renderResumo();
-    mostrar("resumo");
-  }
+  // Toda vez que o site abre, começa pela tela de perfil.
+  // As opções escolhidas antes já aparecem marcadas (renderPerfis lê o localStorage).
+  mostrar("perfil");
 }
-/* Letras maiores para Idoso e Baixa visão */
-function atualizarFonteMaior() {
-  const perfis = perfisSalvos();
-  const precisa = perfis.includes("idoso") || perfis.includes("visual");
-  document.documentElement.classList.toggle("fonte-maior", precisa);
-}
-
-// Chama sempre que os perfis mudam
-const originalSalvarEContinuar = salvarEContinuar;
-salvarEContinuar = function (perfisEscolhidos) {
-  originalSalvarEContinuar(perfisEscolhidos);
-  atualizarFonteMaior();
-};
-
-// Chama ao carregar a página (para quem já escolheu antes)
-atualizarFonteMaior();
 iniciar();
