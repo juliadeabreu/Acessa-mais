@@ -78,7 +78,12 @@
 
     <p id="status-mapa" role="status" aria-live="polite">Preparando o mapa...</p>
 
-    <div id="area-mapa" class="area-mapa" aria-label="Mapa de estabelecimentos"></div>
+<div
+  id="area-mapa"
+  class="area-mapa"
+  role="application"
+  aria-label="Mapa interativo de estabelecimentos. Use as teclas de seta para navegar pelo mapa e Tab para acessar os controles próximos."
+></div>
 
     <section id="secao-resultados" class="gaveta-resultados" hidden aria-labelledby="titulo-resultados">
       <div class="painel-topo">
@@ -180,5 +185,6 @@
 <script src="painel.js?v=ux2"></script>
 <script src="ia.js"></script>
 <script src="menu.js" defer></script>
+<script src="leitura.js" defer></script>
 </body>
 </html>
